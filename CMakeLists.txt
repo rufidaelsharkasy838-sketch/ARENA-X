@@ -83,3 +83,53 @@ if(ARENA_X_BUILD_EXAMPLES)
     arena_x_apply_warnings(example_advanced)
 endif()
 
+if(ARENA_X_BUILD_GUI)
+    find_package(raylib 5.0 QUIET)
+    if(NOT raylib_FOUND)
+        include(FetchContent)
+        set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+        set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
+        FetchContent_Declare(
+            raylib
+            URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz
+            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+        )
+        FetchContent_MakeAvailable(raylib)
+    endif()
+
+    add_executable(arena_x_studio
+        gui/main.c
+        gui/app.c
+        gui/theme.c
+        gui/navigation.c
+        gui/dashboard.c
+        gui/arena_manager.c
+        gui/allocation_simulator.c
+        gui/memory_map.c
+        gui/alignment_lab.c
+        gui/checkpoint_center.c
+        gui/debug_center.c
+        gui/benchmark_lab.c
+        gui/strategy_comparison.c
+        gui/platform_win.c
+    )
+    target_include_directories(arena_x_studio PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui)
+    target_link_libraries(arena_x_studio PRIVATE arena_x raylib)
+    if(WIN32)
+        target_link_libraries(arena_x_studio PRIVATE winmm gdi32 opengl32 user32 shell32)
+    endif()
+    arena_x_apply_warnings(arena_x_studio)
+
+    if(ARENA_X_BUILD_TESTS)
+        add_executable(test_gui_integration
+            tests/test_gui_integration.c
+            gui/app.c
+            gui/platform_win.c
+        )
+        target_include_directories(test_gui_integration PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/gui)
+        target_link_libraries(test_gui_integration PRIVATE arena_x)
+        target_compile_definitions(test_gui_integration PRIVATE ARENA_X_HEADLESS_TEST=1)
+        arena_x_apply_warnings(test_gui_integration)
+        add_test(NAME arena_x_gui_integration COMMAND test_gui_integration)
+    endif()
+endif()
