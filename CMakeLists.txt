@@ -73,3 +73,13 @@ if(ARENA_X_BUILD_BENCHMARKS)
     arena_x_apply_warnings(bench_arena)
 endif()
 
+if(ARENA_X_BUILD_EXAMPLES)
+    add_executable(example_basic examples/example_basic.c)
+    target_link_libraries(example_basic PRIVATE arena_x)
+    arena_x_apply_warnings(example_basic)
+
+    add_executable(example_advanced examples/example_advanced.c)
+    target_link_libraries(example_advanced PRIVATE arena_x)
+    arena_x_apply_warnings(example_advanced)
+endif()
+
