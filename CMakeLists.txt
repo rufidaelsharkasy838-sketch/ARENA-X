@@ -66,3 +66,10 @@ if(ARENA_X_BUILD_TESTS)
     arena_x_apply_warnings(test_arena_advanced)
     add_test(NAME arena_x_advanced COMMAND test_arena_advanced)
 endif()
+
+if(ARENA_X_BUILD_BENCHMARKS)
+    add_executable(bench_arena benchmarks/bench_arena.c)
+    target_link_libraries(bench_arena PRIVATE arena_x)
+    arena_x_apply_warnings(bench_arena)
+endif()
+
